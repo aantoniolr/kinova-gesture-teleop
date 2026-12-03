@@ -1,0 +1,16 @@
+# Capa de seguridad de robot_interface: tres reglas.
+
+cmd_timeout_s: 0.1           # 1) si el último /md/cmd_vel es más viejo que esto -> velocidad 0
+pose_timeout_s: 0.3          #    si no sabemos dónde está la pinza hace más que esto -> velocidad 0
+max_speed: 0.08              # 2) velocidad máxima de la pinza [m/s] (norma del vector)
+max_angular_speed: 0.5       #    velocidad máxima de giro de la muñeca [rad/s] (90° tarda ~3 s)
+
+# 3) Caja de trabajo [m], en el frame base del robot. En el borde se anula la velocidad
+#    que saca la pinza de la caja (la que vuelve hacia adentro sí pasa).
+box:
+  sim:
+    min: [-0.7, -0.7, 0.0]
+    max: [0.7, 0.7, 0.9]
+  real:                      # MEDIR EN EL LABORATORIO (moviendo el robot y leyendo la pose)
+    min: [-0.5, -0.6, 0.05]
+    max: [0.5, 0.0, 0.55]    # z bajado de 0.6: en x=0.48, z=0.60 el brazo casi estirado y el firmware bloquea el cartesiano

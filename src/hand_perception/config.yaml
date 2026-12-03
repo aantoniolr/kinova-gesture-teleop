@@ -1,0 +1,37 @@
+# Configuración del programa de la mano (host).
+
+mediapipe:
+  min_detection_confidence: 0.5
+  min_tracking_confidence: 0.5
+  # Distancias normalizadas por el tamaño de la mano (muñeca -> nudillo del medio).
+  # Ajustar mirando los valores en pantalla: pinch tiene que llegar a ~1 al pellizcar y fist a ~1 con el puño.
+  pinch_open: 0.6      # distancia pulgar-índice con los dedos separados
+  pinch_closed: 0.2    # ... tocándose
+  fist_open: 1.6       # distancia puntas-palma con la mano abierta
+  fist_closed: 0.8     # ... con el puño cerrado
+  # Pellizco anulado si la mano se está cerrando en puño (si no, el puño da pinch = 1)
+  pinch_fist_free: 0.3    # fist por debajo de esto: el pellizco cuenta entero
+  pinch_fist_block: 0.5   # fist por encima de esto: el pellizco no cuenta (pinch = 0)
+  # Pulgar arriba (muñeca): distancia punta del pulgar -> falange media del índice (en tamaños de mano).
+  # Puño normal: el pulgar se apoya en el índice (~0,3). Pulgar arriba: lejos (~0,7+). Ajustar con --debug ("pulgar").
+  thumb_in: 0.35          # por debajo: pulgar recogido (puño)
+  thumb_out: 0.65         # por encima: pulgar fuera del todo (empieza el giro)
+  thumb_hold: 0.50        # para MANTENER el giro basta con esto
+  # Gesto de la paz (V). Para ajustarlos, lanzar con --debug y mirar los valores en pantalla.
+  peace_gap_min: 0.30     # hueco entre puntas de índice y medio (en longitudes de índice): por debajo, dedos juntos
+  peace_gap_full: 0.55    # ... a partir de aquí, V completa
+  peace_tuck_open: 0.90   # máxima distancia entre puntas de pulgar/anular/meñique (en tamaños de mano): suelto
+  peace_tuck_closed: 0.50 # ... por debajo, recogidos
+
+webcam:
+  camera_index: 0
+  assumed_distance_m: 1.0   # la webcam no mide distancia: suponemos que la mano está a 1 m
+  hfov_deg: 60              # campo de visión horizontal aproximado de la webcam
+
+kinect:
+  mirror: false             # si al mover la mano a TU derecha x baja en vez de subir, poner true
+  detect_width: 960         # MediaPipe trabaja sobre la imagen reducida a este ancho (más rápido)
+  depth_patch_px: 12        # medio lado del parche para la mediana de profundidad [px de la imagen a color]
+
+leap:
+  rate_hz: 60

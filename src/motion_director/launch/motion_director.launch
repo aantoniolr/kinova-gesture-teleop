@@ -1,0 +1,46 @@
+<!--
+  Punto de entrada único de Motion Director.
+
+  Simulación:  roslaunch motion_director motion_director.launch backend:=sim
+  Robot real:  roslaunch motion_director motion_director.launch backend:=real
+
+  Argumentos útiles:
+    teleop:=false     no arranca teleop_node (para mover con teleop_twist_keyboard sin conflictos)
+    robot:=false      no arranca Gazebo ni el driver (si ya están corriendo en otra terminal)
+    gui:=false        Gazebo sin ventana (más liviano)
+-->
+<launch>
+  <arg name="backend" default="sim"/>
+  <arg name="robot_type" default="m1n6s300"/>
+  <arg name="teleop" default="true"/>
+  <arg name="robot" default="true"/>
+  <arg name="rosbridge" default="true"/>
+  <arg name="gui" default="true"/>
+
+  <!-- Robot simulado: Gazebo con controladores de posición por articulación -->
+  <include if="$(eval robot and backend == 'sim')" file="$(find kinova_gazebo)/launch/robot_launch.launch">
+    <arg name="kinova_robotType" value="$(arg robot_type)"/>
+    <arg name="has2finger" value="true"/>
+    <arg name="use_trajectory_controller" value="false"/>
+    <arg name="gui" value="$(arg gui)"/>
+  </include>
+
+  <!-- Robot real: driver de kinova-ros -->
+  <include if="$(eval robot and backend == 'real')" file="$(find kinova_bringup)/launch/kinova_robot.launch">
+    <arg name="kinova_robotType" value="$(arg robot_type)"/>
+  </include>
+
+  <!-- Puente para que el programa de la mano (en el host) publique en ROS -->
+  <include if="$(arg rosbridge)" file="$(find rosbridge_server)/launch/rosbridge_websocket.launch"/>
+
+  <node pkg="motion_director" type="robot_interface.py" name="robot_interface" output="screen" required="true">
+    <rosparam command="load" file="$(find motion_director)/config/robot.yaml"/>
+    <rosparam command="load" file="$(find motion_director)/config/safety.yaml" ns="safety"/>
+    <param name="backend" value="$(arg backend)"/>
+    <param name="robot_type" value="$(arg robot_type)"/>
+  </node>
+
+  <node if="$(arg teleop)" pkg="motion_director" type="teleop_node.py" name="teleop_node" output="screen">
+    <rosparam command="load" file="$(find motion_director)/config/teleop.yaml"/>
+  </node>
+</launch>

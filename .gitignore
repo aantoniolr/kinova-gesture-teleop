@@ -1,0 +1,24 @@
+# Artefactos de catkin
+build/
+devel/
+install/
+log/
+.catkin_workspace
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Logs y grabaciones (los .bag se guardan fuera del repo)
+*.log
+*.bag
+
+# Modelo de MediaPipe: se descarga con scripts/download_model.sh
+src/hand_perception/models/*.task
+
+# Editores / sistema
+.vscode/
+.idea/
+*.swp
+.DS_Store

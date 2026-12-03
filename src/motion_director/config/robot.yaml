@@ -1,0 +1,33 @@
+# Parámetros de robot_interface.
+rate_hz: 100                 # el driver de Kinova EXIGE 100 Hz para la velocidad cartesiana
+
+# --- Giro de la muñeca para verter (pulgar arriba) ------------------------------
+# La orientación al empezar a mover es la "normal". El ángulo llega por /md/wrist_angle (lo decide
+# teleop_node con la inclinación de la mano) y se gira ese ángulo alrededor de `axis`.
+# COMPROBAR: que gire sobre el eje de la pinza (si no, cambiar el eje). El lado se cambia con
+# wrist_sign en teleop.yaml.
+wrist:
+  axis: [0.0, 0.0, 1.0]      # eje de la pinza en su propio frame (z = a lo largo de la pinza)
+  gain: 1.5                  # [rad/s] por cada [rad] que falta para llegar (el tope está en safety.yaml)
+
+# --- Robot real (driver kinova-ros) -------------------------------------------
+real:
+  # Valores crudos de los dedos (0 = abierta). MEDIR EN EL LABORATORIO:
+  # cerrar sobre un vaso y leer /m1n6s300_driver/out/finger_position (o el Development Center).
+  finger_open: 0.0
+  finger_closed: 6000.0        # medido 24-nov: botella de plástico -> dedos 5298/3210/5916, agarre firme (la aplasta un poco)
+  hold_orientation: false
+  # Cómo entiende el driver el giro: "euler_xyz" = derivadas de los ángulos de Euler XYZ del firmware
+  # (con "omega", lo que se hacía antes, la muñeca giraba sobre otro eje). Ver orientation.py.
+  angular_mode: euler_xyz
+
+# --- Simulación (Gazebo) ------------------------------------------------------
+sim:
+  base_link: m1n6s200_link_base       # frame de referencia de las velocidades
+  tip_link: m1n6s200_end_effector     # punto que se mueve (la pinza)
+  damping: 0.05                       # amortiguación de la pseudoinversa (más grande = más estable cerca de singularidades, menos preciso)
+  max_joint_speed: 1.0                # [rad/s] tope por articulación
+  finger_open: 0.0                    # [rad]
+  finger_closed: 1.2                  # [rad]
+  home_joints: [0.0, 2.9, 1.3, -2.07, 1.4, 0.0]   # pose inicial de kinova_gazebo
+  hold_orientation: true

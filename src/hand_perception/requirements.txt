@@ -1,0 +1,8 @@
+# Programa de la mano (host). Usar Python 3.11 o 3.12 (MediaPipe no siempre soporta el último Python).
+mediapipe
+opencv-python
+numpy
+pyyaml
+roslibpy
+# Kinect v2: pylibfreenect2 se instala aparte (ver README, necesita libfreenect2 compilado).
+# Leap Motion: leapc-python-bindings se instala aparte (ver README, necesita el SDK de Ultraleap).

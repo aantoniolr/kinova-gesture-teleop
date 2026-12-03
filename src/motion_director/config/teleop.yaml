@@ -1,0 +1,58 @@
+# Parámetros de teleop_node: cómo se convierte la mano en velocidad del robot.
+# Todo lo que se ajusta está acá; el código no tiene números mágicos.
+
+rate_hz: 100                 # frecuencia a la que se publica /md/cmd_vel
+
+# --- Ejes -------------------------------------------------------------------
+# Qué eje de la mano mueve cada eje del robot, y con qué signo.
+# Ejes de la mano (iguales para todos los sensores):
+#   x = derecha del usuario, y = arriba, z = adelante (alejándose del cuerpo)
+# Valores posibles: "+x", "-x", "+y", "-y", "+z", "-z", o "0" para desactivar ese eje del robot.
+# AJUSTAR probando: "mano a la derecha" tiene que ser "pinza a la derecha" vista por el usuario.
+axes:
+  robot_x: "+x"               # antes "-x": iba en espejo (24-nov)
+  robot_y: "-z"
+  robot_z: "+y"
+
+# --- Mano -> velocidad (tipo joystick, respecto del CENTRO) --------------------
+# El centro se guarda al mostrar la mano abierta y quieta; el puño frena y al reabrir se toma uno nuevo.
+filter_alpha: 0.3            # filtro EMA: p_f = a*p + (1-a)*p_f. Más chico = más suave pero con más retraso
+# X/Y (costados, arriba/abajo): proporcional
+deadzone_xy_m: 0.05          # radio del círculo de zona muerta [m] (se ve en la pantalla)
+gain: 1.0                    # [m/s de robot] por cada [m] de mano fuera del círculo
+# Z (adelante/atrás): interruptor con histéresis
+z_start_m: 0.06              # empujar/retirar la mano más que esto -> el robot avanza/retrocede
+z_stop_m: 0.03               # volver a menos de esto del centro -> frena
+z_speed: 0.04                # velocidad fija en Z [m/s]
+
+# --- Embrague (PARADO <-> CONTROLANDO) ---------------------------------------
+engage_max_fist: 0.3         # para enganchar, la mano tiene que estar abierta (fist menor a esto)
+engage_still_radius_m: 0.02  # ...y quieta: moverse menos que esto...
+engage_still_time_s: 0.5     # ...durante este tiempo
+fist_threshold: 0.7          # fist mayor a esto = puño = PARADO
+lost_timeout_s: 0.2          # sin mano (o sin mensajes) más que esto = PARADO
+
+# --- Pellizco (palma de frente): abrir/cerrar la pinza al soltarlo -----------
+pinch_on: 0.8                # pinch sube por encima de esto = empieza un pellizco
+pinch_off: 0.5               # pinch baja de esto = terminó el pellizco (histéresis)
+pinch_freeze_s: 0.3          # al soltar un pellizco, no mover el robot durante este tiempo
+pinch_min_s: 0.1             # pellizcos más cortos que esto se ignoran (parpadeos de la señal pinch)
+pinch_cooldown_s: 0.8         # tras soltar un pellizco, no se acepta otro durante este tiempo (evita abrir+cerrar de golpe)
+
+# --- Pulgar arriba (en el código "OK"): muñeca para verter ---
+# Mientras se mantiene, SOLO gira la muñeca, siguiendo la dirección del pulgar.
+# Al soltarlo, la muñeca se queda donde estaba (enderezar: pulgar hacia arriba, o home)
+# y el centro pasa a ser la posición actual de la mano.
+wrist_enabled: true          # false = el pulgar arriba no hace nada
+ok_on: 0.8                   # ok (pulgar arriba completo) sube de esto = empieza el giro
+ok_hold: 0.4                 # una vez empezado, se mantiene mientras circle (pulgar arriba, laxo) supere esto
+ok_release_s: 0.3            # circle por debajo de ok_hold más que esto seguido = se suelta el giro
+ok_min_s: 0.3                # el OK tiene que mantenerse esto antes de mover la muñeca (evita falsos OK)
+wrist_deadzone_deg: 10.0     # inclinaciones menores que esto = muñeca normal
+wrist_gain: 1.0              # grados de muñeca por grado de inclinación de la mano (fuera de la zona muerta)
+wrist_max_deg: 90.0          # tope de giro hacia cada lado
+wrist_sign: -1.0             # -1: invertido tras probar en el real (1-dic)
+
+# --- Gesto de la paz (V): volver a home ---------------------------------------
+peace_on: 0.8                # peace mayor a esto = gesto de la paz (el robot se para)
+peace_hold_s: 1.0            # mantenido este tiempo -> home

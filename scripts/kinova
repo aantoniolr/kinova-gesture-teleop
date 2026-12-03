@@ -1,0 +1,68 @@
+#!/bin/bash
+# Uso: kinova todo|gestos [--debug]  docker + ROS (brazo real) + cámara con detección
+#      kinova docker                 solo arranca el contenedor ros1
+#      kinova ros                    docker + ROS + driver + teleop (sin cámara); Ctrl+C para parar
+#      kinova cam [--debug]          solo la cámara con detección (publica a ROS; ROS ya lanzado)
+#      kinova teclado                docker + ROS y mover con el teclado
+#      kinova vision                 cámara sin ROS (solo ver la detección)
+#      kinova parar | apagar         para ROS y la cámara | además apaga el contenedor
+ROBOT_TYPE=m1n6s300
+CONT=ros1
+REPO_DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+VISION_DIR="${VISION_DIR:-$REPO_DIR/src/hand_perception}"   # se puede cambiar con VISION_DIR=...
+ROS_ENV="source /opt/ros/noetic/setup.bash && source /root/catkin_ws/devel/setup.bash"
+
+en_contenedor() { docker exec "$CONT" bash -c "$ROS_ENV && $*"; }
+
+parar_todo() {
+  echo; echo ">> Parando ROS y el robot..."
+  docker exec "$CONT" pkill -INT -f roslaunch 2>/dev/null
+}
+
+arrancar_ros() {   # $1 = teleop true|false
+  xhost +local:docker >/dev/null 2>&1
+  docker start "$CONT" >/dev/null || { echo "No existe el contenedor $CONT"; exit 1; }
+  echo ">> Lanzando robot (log en launch.log, en la raíz del workspace montado)..."
+  docker exec -d "$CONT" bash -c "$ROS_ENV && roslaunch motion_director motion_director.launch backend:=real robot_type:=$ROBOT_TYPE teleop:=$1 > /root/catkin_ws/launch.log 2>&1"
+  trap parar_todo EXIT
+  for i in $(seq 1 60); do
+    en_contenedor "rosservice list 2>/dev/null" | grep -q /md/robot/home && break
+    sleep 1
+  done
+  en_contenedor "rosservice list 2>/dev/null" | grep -q /md/robot/home || { echo "El robot no arrancó. Mira launch.log en la raíz del workspace montado"; exit 1; }
+  echo ">> Robot listo."
+  read -p ">> Zona despejada y alguien junto a la parada. Enter = llevar el brazo a HOME (Ctrl+C cancela) " _
+  en_contenedor "rosservice call /md/robot/home"
+}
+
+lanzar_vision() {  # $@ = argumentos de main.py
+  cd "$VISION_DIR" && source .venv/bin/activate
+  unset PYTHONPATH
+  export LD_LIBRARY_PATH=$HOME/freenect2/lib:$LD_LIBRARY_PATH
+  python main.py --sensor kinect "$@"
+}
+
+arrancar_docker() {
+  xhost +local:docker >/dev/null 2>&1
+  docker start "$CONT" >/dev/null || { echo "No existe el contenedor $CONT"; exit 1; }
+  echo ">> Contenedor $CONT en marcha."
+}
+
+parar_vision() { kill $(pgrep -f "[m]ain.py --sensor") 2>/dev/null; }
+
+MODO="$1"; shift
+case "$MODO" in
+  todo|gestos) arrancar_ros true;  lanzar_vision "$@" ;;
+  docker)  arrancar_docker ;;
+  ros)     arrancar_ros true
+           echo ">> ROS en marcha (log en launch.log, en la raíz del workspace montado). Lanza la cámara en otra terminal: kinova cam"
+           echo ">> Ctrl+C para parar."
+           docker exec "$CONT" tail -f /root/catkin_ws/launch.log ;;
+  cam)     lanzar_vision "$@" ;;
+  teclado) arrancar_ros false
+           docker exec -it "$CONT" bash -c "$ROS_ENV && rosrun teleop_twist_keyboard teleop_twist_keyboard.py _speed:=0.04 _turn:=0 cmd_vel:=/md/cmd_vel" ;;
+  vision)  lanzar_vision --no-publish "$@" ;;
+  parar)   parar_vision; parar_todo ;;
+  apagar)  parar_vision; parar_todo; sleep 3; docker stop "$CONT" >/dev/null && echo ">> Contenedor parado." ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac
