@@ -4,7 +4,6 @@ Control de un brazo robótico **Kinova MICO²** con los gestos de la mano. Una *
 
 <!-- Sustituir por el GIF o el vídeo del brazo real, por ejemplo:
      ![Demo](docs/demo.gif)   o   [Ver vídeo](https://...) -->
-> 🎥 *Vídeo de la demo con el brazo real: próximamente.*
 
 ## Contexto
 
