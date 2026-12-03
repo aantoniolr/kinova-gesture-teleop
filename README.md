@@ -14,11 +14,7 @@ El caso de uso elegido es un **asistente de cocina para personas en silla de rue
 
 ### Equipo
 
-| Persona | Parte del proyecto |
-|---|---|
-| **Antonio Lillo** | Comunicación entre la visión y ROS (rosbridge), entorno ROS1 en Docker, control del brazo real, montaje de la Kinect y pruebas en el laboratorio |
-| **Santiago De Giuda** | Visión (`hand_perception`) y paquete ROS `motion_director` (lógica de gestos, seguridad e interfaz con el robot) |
-| **Sebastián Travieso** | Configuración y pruebas del brazo con Kinova Development Center |
+**Antonio Lillo**, **Santiago De Giuda** y **Sebastián Travieso**. El proyecto se hizo entre los tres, colaborando en todas las partes hasta tenerlo funcionando con el brazo real.
 
 ## Gestos
 
