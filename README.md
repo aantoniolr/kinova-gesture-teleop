@@ -2,8 +2,9 @@
 
 Control de un brazo robótico **Kinova MICO²** con los gestos de la mano. Una **Kinect v2** mira al operador, **MediaPipe** detecta la mano y un sistema en **ROS1 Noetic** convierte sus movimientos en velocidades para la pinza. No hace falta mando ni experiencia previa con robots: se mueve la mano y el brazo la sigue.
 
-<!-- Sustituir por el GIF o el vídeo del brazo real, por ejemplo:
-     ![Demo](docs/demo.gif)   o   [Ver vídeo](https://...) -->
+![Ensayo con el brazo real: a la izquierda, la vista del operador con el panel; a la derecha, el brazo con la botella](docs/demo.png)
+
+🎥 Vídeos con el brazo real: [prueba de control](https://drive.google.com/file/d/1gv9Ai031RkdI1g7P0xOiCloHzwkyd_TL/view?usp=sharing) · [coger una botella y servir en un vaso](https://drive.google.com/file/d/1dqJop19xHa4ROgknS8ut6Ml3S1ywVnQ2/view?usp=sharing)
 
 ## Contexto
 
